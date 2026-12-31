@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova del calcolo rotta</title>
+<meta name="claude:search" content="Pagina di prova in italiano per calcolare la rotta più veloce di una barca a vela tra partenza, boe e arrivo. Si toccano i punti su una mappa del Mediterraneo con costa e fondali, si sceglie quanto pesca la barca, si inserisce il vento a mano e si leggono bordi, virate, strambate, scarroccio e ora di arrivo. Simulatore di rotta per regata, weather routing con le isocrone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>/*LEAFLET*/</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08141d);--ink:light-dark(#0c1c28,#eaf3f8);--dim:light-dark(#4a5a68,#a3b6c3);--riga:light-dark(#ccd6dd,#294152);--mare:light-dark(#a9d6ea,#12344a);--alone:light-dark(#fff,#0b1a24);--nome:light-dark(#3d4a50,#c3cfd6);--blu:light-dark(#0b4f86,#7cc0f0);--subl:light-dark(#fff,#08141d);--dritta:light-dark(#0a7a3f,#4fd08a);--sin:light-dark(#c22318,#ff8074);--campo:light-dark(#f2f6f8,#122735)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:18px 16px 40px;display:grid;gap:20px}
+h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:21px;margin:0 0 6px}p{margin:0;max-width:68ch}
+.dim,small{color:var(--dim);font-size:14px}
+.cornice{position:relative;border-radius:14px;overflow:hidden;isolation:isolate}#carta{height:clamp(380px,64vh,680px);background:var(--mare);font:inherit}#carta.mira{cursor:crosshair}
+#vento-mappa{position:absolute;z-index:800;top:10px;right:10px;display:grid;justify-items:center;background:var(--bg);border-radius:12px;padding:4px 8px 6px;font-size:14px;pointer-events:none;box-shadow:0 1px 4px #0004}#stato{position:absolute;z-index:800;top:10px;left:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 12px;font-size:15px;font-weight:600;pointer-events:none}#avviso-mappa{position:absolute;z-index:900;left:10px;right:90px;top:52px;background:var(--sin);color:var(--bg);padding:8px 12px;border-radius:10px;font-weight:600}#stato[hidden],#avviso-mappa[hidden]{display:none}
+.leaflet-container .nome{white-space:nowrap}.nome span{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:600;color:var(--nome);text-shadow:0 0 3px var(--alone),0 0 3px var(--alone),0 0 2px var(--alone)}.nome.isola span{font-size:14px;font-weight:700;color:var(--ink)}
+.segno i,.giro i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}.segno b,.giro b{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--alone),0 0 3px var(--alone),0 0 2px var(--alone),0 0 2px var(--alone)}.segno b{bottom:32px;font-size:15px}.giro b{top:30px}
+.q-partenza{width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}.q-arrivo{width:18px;height:18px;background:var(--bg);border:3px solid var(--ink)}.q-boa{width:18px;height:18px;border-radius:50%;background:#f28c00;border:2px solid #0c1c28}.q-zona{width:14px;height:14px;border-radius:50%;background:var(--sin);border:2px solid var(--bg)}.giro i{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+#telefono{margin-top:12px}#telefono small{display:block}#dati-gps{font-size:44px;line-height:1.1;white-space:pre-wrap}.q-gps{width:20px;height:20px;border-radius:50%;background:#1479e0;border:3px solid #fff;box-shadow:0 0 5px #0008}.gps-cerchio{stroke:#1479e0;stroke-width:1;fill:#1479e0;fill-opacity:.14}
+.filo-sotto{stroke:var(--alone);stroke-width:8;stroke-opacity:.85;fill:none}.filo{stroke-width:4.5;stroke-opacity:1;fill:none}.filo.dritta{stroke:var(--dritta)}.filo.sin{stroke:var(--sin);stroke-dasharray:11 9}.zona{stroke:var(--sin);stroke-width:2;fill:var(--sin);fill-opacity:.18}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;background:var(--bg)!important;color:var(--ink)!important}.leaflet-control-attribution,.leaflet-control-scale-line{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;color:var(--ink)!important}.leaflet-control-attribution{font-size:12px}.leaflet-control-attribution a{color:var(--blu)!important}
+.barra{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+button,select,input,summary{font:inherit;color:inherit}
+button,select,input[type=number],input[type=text],input[type=time]{height:44px;border-radius:10px;border:1.5px solid var(--riga);background:var(--campo);padding:0 12px;font-size:16px}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+input[type=number],input[type=text],input[type=time],label select{width:100%}
+input[type=range]{width:100%;accent-color:var(--blu);height:30px;margin:0}input[type=checkbox]{width:22px;height:22px;accent-color:var(--blu)}
+.campi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:3px;font-size:14px;color:var(--dim);align-content:end}label input,label select{color:var(--ink)}
+.largo{grid-column:1/-1}.riga{display:flex;align-items:center;gap:10px}
+details{border-top:1px solid var(--riga)}summary{padding:12px 0;font-weight:700;cursor:pointer;font-size:17px}details>div{padding-bottom:14px}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700}
+#arrivo{font-size:60px;line-height:1}
+.testa{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:flex-end;padding:4px 0 10px}
+.bordo{display:grid;grid-template-columns:58px 34px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--riga)}
+.bordo .ora{font-size:21px}.bordo .prua{font-size:25px}.bordo .sotto{grid-column:3/-1;color:var(--dim);font-size:14px}
+.boa{display:grid;grid-template-columns:minmax(0,1fr) 128px 44px;gap:8px;align-items:end;margin-top:10px}
+.boa button{padding:0}.zona-riga{grid-template-columns:minmax(0,1fr) 44px;margin:0}#avvisi{color:var(--sin);font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 4px;text-align:left;font-size:14px;font-weight:600}td input{padding:0 6px!important}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);column-gap:36px}.tutto{grid-column:1/-1}#pannello{grid-row:2/4;grid-column:2}}
+</style></head><body><main>
+<header class="tutto"><h1>Prova del calcolo rotta</h1><p class="dim">Barca di esempio e vento inserito a mano. La rotta evita la terra e i fondali bassi, ma i dati non bastano per navigare: usa sempre la carta nautica. <span id="versione">Versione 4.</span></p></header>
+<section aria-label="Carta"><div class="barra" id="strumenti"></div><div class="cornice"><div id="carta" role="region" aria-label="Mappa con i punti e la rotta calcolata"></div><div id="vento-mappa"></div><div id="avviso-mappa" role="alert" hidden></div><div id="stato" hidden>Calcolo la rotta…</div></div><small id="aiuto"></small><div id="telefono" hidden></div></section>
+<section aria-label="Risultato" aria-live="polite"><div class="testa"><div><div class="dim">Arrivo previsto</div><div id="arrivo" class="num">–</div></div><div id="riassunto"></div></div><div id="avvisi"></div><div id="bordi"></div></section>
+<section id="pannello" aria-label="Dati"></section>
+</main>
+<!--DATI-->
+<script>/*MOTORE*/</script>
+<script>/*PAGINA*/</script>
+</body></html>
